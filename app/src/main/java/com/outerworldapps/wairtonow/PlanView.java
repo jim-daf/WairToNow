@@ -222,8 +222,18 @@ public class PlanView extends WebView
         public String openExternalLink (String link)
         {
             try {
+                Uri uri = Uri.parse (link);
+                // The bundled plan.html only ever passes http or https URLs
+                // through this bridge. Reject every other scheme so a stray
+                // third-party document loaded into this WebView cannot use
+                // openExternalLink to dispatch intent://, market://, file:// or
+                // similar URIs into the Activity stack.
+                String scheme = uri.getScheme ();
+                if (scheme == null || (!scheme.equalsIgnoreCase ("http") && !scheme.equalsIgnoreCase ("https"))) {
+                    return "unsupported scheme: " + scheme;
+                }
                 Intent intent = new Intent (Intent.ACTION_VIEW);
-                intent.setData (Uri.parse (link));
+                intent.setData (uri);
                 wairToNow.startActivity (intent);
                 return null;
             } catch (Throwable e) {
